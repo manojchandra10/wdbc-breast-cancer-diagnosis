@@ -1,0 +1,2 @@
+folds_in_which_the_default_100_iterations_were_used_up,folds,accuracy_at_the_cap,accuracy_run_to_convergence,accuracy_standardised,brier_at_the_cap,brier_run_to_convergence,brier_standardised
+50,50,0.9452747252747252,0.9498901098901098,0.9720879120879121,0.04180924349515736,0.03503953801094486,0.021221611406774903

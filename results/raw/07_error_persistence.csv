@@ -1,0 +1,9 @@
+,value
+development_cases,455
+never_misclassified,436
+misclassified_in_some_repeats,11
+misclassified_in_every_repeat,8
+of_which_malignant_missed,6
+of_which_benign_flagged,2
+also_misclassified_in_every_repeat_by_all_six_other_tuned_models,3
+misclassified_in_every_repeat_by_at_least_one_other_model,7

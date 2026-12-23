@@ -1,0 +1,4 @@
+,mean_test_fold_accuracy
+best epoch chosen on the test fold,0.9835164844989777
+epoch chosen on a validation part of the training rows,0.9714285731315613
+last epoch,0.9736263751983643

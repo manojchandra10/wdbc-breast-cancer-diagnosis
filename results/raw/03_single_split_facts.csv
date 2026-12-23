@@ -1,0 +1,7 @@
+,value
+gap_between_best_and_worst_mean_accuracy,0.05430656934306566
+gap_between_the_two_best,0.002262773722627731
+typical_width_of_95_percent_range_of_one_split,0.058394160583941646
+typical_sd_of_one_split,0.014951488444462563
+typical_sd_of_one_5_fold_cv,0.0035964652626033124
+typical_sd_of_the_mean_of_ten_5_fold_cvs,0.0011373021755502059

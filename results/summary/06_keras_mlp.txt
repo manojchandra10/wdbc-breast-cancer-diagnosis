@@ -1,0 +1,61 @@
+==============================================================================
+STAGE 6. KERAS NETWORKS
+==============================================================================
+
+A and B. Keras networks on 20 outer folds (4 repeats of 5-fold), next to tuned logistic regression
+                                                             accuracy  balanced_accuracy  sensitivity  specificity  precision     f1  roc_auc  brier  log_loss  accuracy_sd_across_repeats  missed_malignant_per_repeat  false_alarms_per_repeat  folds
+model                                                                                                                                                                                                                                                  
+Logistic regression (tuned, stage 5)                           0.9714             0.9674       0.9515       0.9833     0.9720 0.9612   0.9944 0.0214    0.0909                      0.0031                       8.2500                   4.7500     20
+Lab 6 network, 10 epochs (3 components, 10 units, SGD)         0.9396             0.9286       0.8853       0.9719     0.9515 0.9157   0.9829 0.0660    0.2536                      0.0046                      19.5000                   8.0000     20
+Lab 6 network, 50 epochs                                       0.9462             0.9374       0.9029       0.9719     0.9524 0.9254   0.9881 0.0385    0.1391                      0.0042                      16.5000                   8.0000     20
+Lab 6 network on 3 components, Adam with early stopping        0.9500             0.9435       0.9176       0.9693     0.9478 0.9316   0.9877 0.0376    0.1322                      0.0028                      14.0000                   8.7500     20
+Network on all 30 features (16 units, Adam, early stopping)    0.9681             0.9633       0.9441       0.9825     0.9700 0.9564   0.9933 0.0237    0.1058                      0.0052                       9.5000                   5.0000     20
+
+Paired difference from 'Logistic regression (tuned, stage 5)' (corrected resampled t-test, Holm adjustment within each score)
+                                                          model       metric  mean_difference  ci_low  ci_high  p_value  p_holm  share_of_folds_better
+0        Lab 6 network, 10 epochs (3 components, 10 units, SGD)        brier           0.0446  0.0344   0.0548   0.0000  0.0000                 0.0000
+1                                      Lab 6 network, 50 epochs        brier           0.0171  0.0054   0.0289   0.0065  0.0194                 0.0000
+2       Lab 6 network on 3 components, Adam with early stopping        brier           0.0162  0.0010   0.0315   0.0384  0.0769                 0.1000
+3   Network on all 30 features (16 units, Adam, early stopping)        brier           0.0024 -0.0081   0.0129   0.6427  0.6427                 0.4500
+4        Lab 6 network, 10 epochs (3 components, 10 units, SGD)     accuracy          -0.0319 -0.0632  -0.0005   0.0468  0.1872                 0.1000
+5                                      Lab 6 network, 50 epochs     accuracy          -0.0253 -0.0539   0.0034   0.0804  0.2411                 0.0500
+6       Lab 6 network on 3 components, Adam with early stopping     accuracy          -0.0214 -0.0487   0.0058   0.1163  0.2411                 0.1000
+7   Network on all 30 features (16 units, Adam, early stopping)     accuracy          -0.0033 -0.0246   0.0180   0.7493  0.7493                 0.3500
+8        Lab 6 network, 10 epochs (3 components, 10 units, SGD)  sensitivity          -0.0662 -0.1298  -0.0025   0.0424  0.1697                 0.0000
+9                                      Lab 6 network, 50 epochs  sensitivity          -0.0485 -0.1153   0.0183   0.1448  0.4343                 0.1000
+10      Lab 6 network on 3 components, Adam with early stopping  sensitivity          -0.0338 -0.0950   0.0274   0.2615  0.5231                 0.2000
+11  Network on all 30 features (16 units, Adam, early stopping)  sensitivity          -0.0074 -0.0434   0.0287   0.6745  0.6745                 0.2500
+
+B. The network on all 30 features, fitted once on all development rows
+                                     0
+inputs                              30
+hidden_units                        16
+weights_and_biases                 513
+epochs_run                          37
+epoch_with_lowest_validation_loss   22
+rows_used_for_fitting              364
+rows_held_back_for_validation       91
+lab_network_weights_and_biases      51
+
+C. Network size, all 30 features, Adam with early stopping (5 folds of the first repeat only, so read as exploratory)
+                                     accuracy  sensitivity  specificity  roc_auc  brier  brier_sd_across_folds
+model                                                                                                         
+4 units                                0.9626       0.9353       0.9789   0.9890 0.0249                 0.0130
+16 units                               0.9758       0.9471       0.9930   0.9925 0.0210                 0.0129
+64 units                               0.9692       0.9471       0.9825   0.9924 0.0248                 0.0158
+32 and 16 units                        0.9736       0.9529       0.9860   0.9912 0.0234                 0.0137
+64 units with an L2 penalty of 0.01    0.9714       0.9529       0.9825   0.9951 0.0183                 0.0088
+
+D. Three ways to choose the epoch at which a network is scored (10 outer folds, 60 epochs, 16 units on 30 features)
+                                                        mean_test_fold_accuracy
+best epoch chosen on the test fold                                       0.9835
+epoch chosen on a validation part of the training rows                   0.9714
+last epoch                                                               0.9736
+
+D. Inflation of the score when the epoch is chosen on the test fold
+mean_inflation_of_accuracy          0.0121
+largest_inflation_in_one_fold       0.0440
+folds_with_an_inflated_score        7.0000
+folds                              10.0000
+cases_per_test_fold                91.0000
+mean_inflation_in_cases_per_fold    1.1000

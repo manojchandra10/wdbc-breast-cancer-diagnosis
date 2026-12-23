@@ -1,0 +1,2 @@
+rows_with_at_least_one_value_beyond_a_fence,share_of_rows,malignant_share_among_those_rows,malignant_share_among_other_rows,values_above_upper_fence,of_which_from_malignant_cases,values_below_lower_fence
+135,0.2967032967032967,0.6592592592592592,0.253125,493,383,1

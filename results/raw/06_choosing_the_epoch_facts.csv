@@ -1,0 +1,7 @@
+,value
+mean_inflation_of_accuracy,0.012087911367416382
+largest_inflation_in_one_fold,0.04395604133605957
+folds_with_an_inflated_score,7.0
+folds,10.0
+cases_per_test_fold,91.0
+mean_inflation_in_cases_per_fold,1.0999999344348907

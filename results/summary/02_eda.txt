@@ -1,0 +1,129 @@
+==============================================================================
+STAGE 2. EXPLORATORY ANALYSIS (DEVELOPMENT ROWS ONLY)
+==============================================================================
+
+Rows used
+455 development rows, 285 benign and 170 malignant (37.4% malignant). A classifier that always answers benign is right 62.6% of the time.
+
+Scale of the features
+                                                0
+largest_standard_deviation               582.3462
+feature_with_largest                   area_worst
+smallest_standard_deviation                0.0026
+feature_with_smallest        fractal_dimension_se
+ratio                                221,256.4214
+
+Each feature alone, ordered by area under the ROC curve
+                    feature        measurement statistic  mean_benign  mean_malignant  standardised_difference  auc_alone  p_mann_whitney  p_holm
+0           perimeter_worst          perimeter     worst      87.2190        142.4654                   2.5953     0.9736          0.0000  0.0000
+1              radius_worst             radius     worst      13.4114         21.2806                   2.5508     0.9690          0.0000  0.0000
+2                area_worst               area     worst     561.8123      1,441.7206                   2.2145     0.9682          0.0000  0.0000
+3       concave_points_mean     concave_points      mean       0.0253          0.0888                   2.5354     0.9636          0.0000  0.0000
+4      concave_points_worst     concave_points     worst       0.0749          0.1835                   2.6250     0.9627          0.0000  0.0000
+5            perimeter_mean          perimeter      mean      78.1045        115.8732                   2.2694     0.9457          0.0000  0.0000
+6                 area_mean               area      mean     463.8568        987.6994                   2.0439     0.9373          0.0000  0.0000
+7               radius_mean             radius      mean      12.1555         17.5368                   2.1912     0.9368          0.0000  0.0000
+8            concavity_mean          concavity      mean       0.0461          0.1614                   1.9323     0.9327          0.0000  0.0000
+9                   area_se               area        se      21.3519         74.6864                   1.3022     0.9209          0.0000  0.0000
+10          concavity_worst          concavity     worst       0.1699          0.4516                   1.7322     0.9155          0.0000  0.0000
+11             perimeter_se          perimeter        se       2.0160          4.4129                   1.3469     0.8714          0.0000  0.0000
+12         compactness_mean        compactness      mean       0.0786          0.1461                   1.5733     0.8696          0.0000  0.0000
+13                radius_se             radius        se       0.2861          0.6208                   1.3890     0.8659          0.0000  0.0000
+14        compactness_worst        compactness     worst       0.1838          0.3758                   1.4957     0.8615          0.0000  0.0000
+15            texture_worst            texture     worst      23.7161         29.5743                   1.0883     0.7879          0.0000  0.0000
+16        concave_points_se     concave_points        se       0.0097          0.0150                   0.9065     0.7871          0.0000  0.0000
+17             concavity_se          concavity        se       0.0264          0.0414                   0.4818     0.7770          0.0000  0.0000
+18             texture_mean            texture      mean      18.0486         21.7129                   0.9370     0.7709          0.0000  0.0000
+19         smoothness_worst         smoothness     worst       0.1243          0.1452                   0.9870     0.7590          0.0000  0.0000
+20          smoothness_mean         smoothness      mean       0.0917          0.1032                   0.8698     0.7423          0.0000  0.0000
+21           symmetry_worst           symmetry     worst       0.2706          0.3261                   0.9718     0.7421          0.0000  0.0000
+22           compactness_se        compactness        se       0.0214          0.0318                   0.6132     0.7189          0.0000  0.0000
+23            symmetry_mean           symmetry      mean       0.1742          0.1937                   0.7489     0.7020          0.0000  0.0000
+24  fractal_dimension_worst  fractal_dimension     worst       0.0796          0.0918                   0.7115     0.6920          0.0000  0.0000
+25     fractal_dimension_se  fractal_dimension        se       0.0036          0.0040                   0.1454     0.6214          0.0000  0.0001
+26               texture_se            texture        se       1.2207          1.2131                  -0.0137     0.5144          0.6082  1.0000
+27   fractal_dimension_mean  fractal_dimension      mean       0.0627          0.0628                   0.0114     0.4928          0.7982  1.0000
+28            smoothness_se         smoothness        se       0.0070          0.0067                  -0.1170     0.4639          0.1978  0.5934
+29              symmetry_se           symmetry        se       0.0204          0.0205                   0.0133     0.4425          0.0402  0.1606
+
+Area under the ROC curve of single features, by type of summary
+            mean    min    max
+statistic                     
+mean      0.8290 0.4930 0.9640
+se        0.6980 0.4430 0.9210
+worst     0.8630 0.6920 0.9740
+
+Outliers by the box-plot rule (1.5 interquartile ranges beyond the quartiles)
+                                                   0
+rows_with_at_least_one_value_beyond_a_fence 135.0000
+share_of_rows                                 0.2967
+malignant_share_among_those_rows              0.6593
+malignant_share_among_other_rows              0.2531
+values_above_upper_fence                    493.0000
+of_which_from_malignant_cases               383.0000
+values_below_lower_fence                      1.0000
+
+Skewness
+                                     0
+features_with_skewness_above_1 23.0000
+after_log_transform            15.0000
+median_skewness                 1.4644
+median_after_log                0.9464
+
+Correlation structure
+                                                                           0
+pairs_with_absolute_correlation_above_0.9                                 21
+pairs_in_total                                                           435
+largest_correlation                                                   0.9978
+pair                                          radius_mean and perimeter_mean
+most_negative_correlation                                            -0.2948
+clusters_at_average_absolute_correlation_0.9                              21
+features_in_the_largest_cluster                                            6
+condition_number_of_correlation_matrix                          108,069.1600
+
+Ten strongest correlations
+         feature_a        feature_b  correlation
+0      radius_mean   perimeter_mean       0.9978
+1     radius_worst  perimeter_worst       0.9937
+2      radius_mean        area_mean       0.9867
+3   perimeter_mean        area_mean       0.9860
+4     radius_worst       area_worst       0.9831
+5  perimeter_worst       area_worst       0.9767
+6        radius_se     perimeter_se       0.9747
+7   perimeter_mean  perimeter_worst       0.9700
+8   perimeter_mean     radius_worst       0.9693
+9      radius_mean     radius_worst       0.9693
+
+Groups of features that move together (average absolute correlation of 0.9 or more)
+texture_mean, texture_worst
+concave_points_mean, concavity_mean
+area_mean, area_worst, perimeter_mean, perimeter_worst, radius_mean, radius_worst
+area_se, perimeter_se, radius_se
+
+Principal components of the standardised features
+component             1      2      3      4      5      6      7      8      9      10
+share_of_variance 0.4459 0.1855 0.0958 0.0659 0.0562 0.0399 0.0221 0.0161 0.0128 0.0117
+cumulative_share  0.4459 0.6314 0.7272 0.7932 0.8494 0.8893 0.9114 0.9276 0.9404 0.9521
+
+Components needed for a given share of variance
+components_for_80_percent     5
+components_for_90_percent     7
+components_for_95_percent    10
+components_for_99_percent    17
+
+Largest loadings on the first two components
+                    pc1                      pc2
+0   concave_points_mean   fractal_dimension_mean
+1        concavity_mean  fractal_dimension_worst
+2  concave_points_worst     fractal_dimension_se
+3      compactness_mean              radius_mean
+4       perimeter_worst                area_mean
+5          radius_worst           compactness_se
+
+Separation of the classes by each of the first five components alone
+   component  auc_alone
+0          1     0.9660
+1          2     0.6290
+2          3     0.6480
+3          4     0.5970
+4          5     0.5490

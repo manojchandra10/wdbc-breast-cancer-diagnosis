@@ -1,0 +1,11 @@
+splitter,fold,cases,share_malignant
+"KFold(5), file order, as in the Lab 5 sheet",1,91,0.5714285714285714
+"KFold(5), file order, as in the Lab 5 sheet",2,91,0.43956043956043955
+"KFold(5), file order, as in the Lab 5 sheet",3,91,0.34065934065934067
+"KFold(5), file order, as in the Lab 5 sheet",4,91,0.2967032967032967
+"KFold(5), file order, as in the Lab 5 sheet",5,91,0.21978021978021978
+"StratifiedKFold(5), shuffled",1,91,0.37362637362637363
+"StratifiedKFold(5), shuffled",2,91,0.37362637362637363
+"StratifiedKFold(5), shuffled",3,91,0.37362637362637363
+"StratifiedKFold(5), shuffled",4,91,0.37362637362637363
+"StratifiedKFold(5), shuffled",5,91,0.37362637362637363

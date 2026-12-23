@@ -1,0 +1,12 @@
+check,passed,detail
+rows,True,"569 rows, 569 documented"
+feature columns,True,30 feature columns
+no missing values,True,0 missing cells
+unique IDs,True,0 repeated IDs
+no repeated measurement rows,True,0 repeated rows
+diagnosis is M or B,True,"values ['B', 'M']"
+all features numeric,True,30 float columns
+no negative values,True,0 negative cells
+worst is never below mean,True,0 cells where worst < mean
+rows with worst equal to mean in all ten measurements,True,2 rows (kept)
+rows with zero concavity,True,"13 rows, 0 of them malignant (kept)"

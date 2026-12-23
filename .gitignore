@@ -1,0 +1,9 @@
+# The data file stays local. data/README.md says how to obtain it.
+data/raw/*.csv
+data/processed/
+# Weights, saved fold models and TensorBoard logs written by the Lab 6 notebook.
+results/lab6/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/

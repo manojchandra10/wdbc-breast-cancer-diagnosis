@@ -1,0 +1,8 @@
+malignant,probability_malignant,flagged_at_0.5,flagged_at_chosen_threshold,kind_at_0.5,kind_at_chosen_threshold
+1,0.061429432895659414,False,False,malignant missed,malignant missed
+1,0.3145324828947,False,True,malignant missed,correct
+1,0.4916098931188357,False,True,malignant missed,correct
+0,0.2217620133790314,False,True,correct,benign flagged
+0,0.509155489271765,True,True,benign flagged,benign flagged
+0,0.23512443660938226,False,True,correct,benign flagged
+0,0.20053161017408067,False,True,correct,benign flagged

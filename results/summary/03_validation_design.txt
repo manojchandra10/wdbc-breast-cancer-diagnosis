@@ -1,0 +1,80 @@
+==============================================================================
+STAGE 3. VALIDATION DESIGN
+==============================================================================
+
+A. Accuracy over 200 stratified 70/30 splits of the development rows (318 to fit, 137 held out), next to repeated 5-fold cross-validation
+                        mean_accuracy  sd_accuracy  lowest  highest  low_2_5_percent  high_97_5_percent  share_of_splits_ranked_first  mean_sensitivity  sd_sensitivity  sd_of_one_5_fold_cv  mean_of_10x5_fold_cv  binomial_sd_for_one_split
+model                                                                                                                                                                                                                                        
+Logistic regression            0.9720       0.0127  0.9343   1.0000           0.9416             0.9927                        0.2500            0.9464          0.0305               0.0036                0.9721                     0.0141
+Gaussian naive Bayes           0.9388       0.0204  0.8686   0.9854           0.8905             0.9710                        0.0062            0.9039          0.0390               0.0038                0.9352                     0.0205
+k-nearest neighbours           0.9654       0.0150  0.9197   1.0000           0.9270             0.9927                        0.1617            0.9242          0.0351               0.0044                0.9699                     0.0156
+Support vector machine         0.9673       0.0138  0.9270   0.9927           0.9414             0.9856                        0.1421            0.9545          0.0286               0.0028                0.9686                     0.0152
+Decision tree                  0.9200       0.0227  0.8248   0.9708           0.8613             0.9562                        0.0000            0.8839          0.0538               0.0088                0.9204                     0.0232
+Random forest                  0.9532       0.0163  0.9124   0.9854           0.9197             0.9781                        0.0300            0.9233          0.0381               0.0028                0.9549                     0.0180
+Multi-layer perceptron         0.9743       0.0135  0.9270   1.0000           0.9416             0.9927                        0.4100            0.9569          0.0276               0.0035                0.9760                     0.0135
+
+A. Size of the split effect against the size of the differences between classifiers
+gap_between_best_and_worst_mean_accuracy         0.0543
+gap_between_the_two_best                         0.0023
+typical_width_of_95_percent_range_of_one_split   0.0584
+typical_sd_of_one_split                          0.0150
+typical_sd_of_one_5_fold_cv                      0.0036
+typical_sd_of_the_mean_of_ten_5_fold_cvs         0.0011
+
+B. Share of malignant cases in each test fold
+fold                                             1      2      3      4      5
+splitter                                                                      
+KFold(5), file order, as in the Lab 5 sheet 0.5710 0.4400 0.3410 0.2970 0.2200
+StratifiedKFold(5), shuffled                0.3740 0.3740 0.3740 0.3740 0.3740
+
+C. Leak audit. Each preprocessing step fitted on all development rows before cross-validation, against the same step fitted inside each training fold (difference is before minus inside)
+                                         step              classifier    metric  before_the_split  inside_the_folds  mean_difference  ci_low  ci_high  p_value
+0                                     scaling     Logistic regression  accuracy            0.9725            0.9721           0.0004 -0.0018   0.0027   0.6990
+1                                     scaling     Logistic regression     brier            0.0209            0.0212          -0.0003 -0.0011   0.0005   0.4734
+2                                     scaling    Gaussian naive Bayes  accuracy            0.9352            0.9352           0.0000  0.0000   0.0000   1.0000
+3                                     scaling    Gaussian naive Bayes     brier            0.0606            0.0606          -0.0000 -0.0000   0.0000   0.8098
+4                                     scaling    k-nearest neighbours  accuracy            0.9695            0.9699          -0.0004 -0.0051   0.0042   0.8489
+5                                     scaling    k-nearest neighbours     brier            0.0300            0.0298           0.0002 -0.0021   0.0026   0.8512
+6                                     scaling  Support vector machine  accuracy            0.9690            0.9686           0.0004 -0.0028   0.0037   0.7866
+7                                     scaling  Support vector machine     brier            0.0238            0.0241          -0.0002 -0.0007   0.0003   0.3250
+8          scaling and 3 principal components     Logistic regression  accuracy            0.9510            0.9503           0.0007 -0.0072   0.0085   0.8663
+9          scaling and 3 principal components     Logistic regression     brier            0.0363            0.0366          -0.0003 -0.0018   0.0012   0.6731
+10         scaling and 3 principal components    Gaussian naive Bayes  accuracy            0.9198            0.9193           0.0004 -0.0076   0.0085   0.9127
+11         scaling and 3 principal components    Gaussian naive Bayes     brier            0.0625            0.0629          -0.0004 -0.0029   0.0021   0.7558
+12         scaling and 3 principal components    k-nearest neighbours  accuracy            0.9319            0.9314           0.0004 -0.0107   0.0115   0.9369
+13         scaling and 3 principal components    k-nearest neighbours     brier            0.0489            0.0504          -0.0015 -0.0066   0.0036   0.5513
+14         scaling and 3 principal components  Support vector machine  accuracy            0.9303            0.9292           0.0011 -0.0067   0.0089   0.7776
+15         scaling and 3 principal components  Support vector machine     brier            0.0526            0.0534          -0.0008 -0.0039   0.0023   0.6039
+16  scaling and the 5 best features by F test     Logistic regression  accuracy            0.9413            0.9409           0.0004 -0.0035   0.0044   0.8256
+17  scaling and the 5 best features by F test     Logistic regression     brier            0.0405            0.0404           0.0001 -0.0003   0.0004   0.7541
+18  scaling and the 5 best features by F test    Gaussian naive Bayes  accuracy            0.9378            0.9371           0.0007 -0.0047   0.0061   0.8069
+19  scaling and the 5 best features by F test    Gaussian naive Bayes     brier            0.0501            0.0493           0.0008 -0.0014   0.0030   0.4604
+20  scaling and the 5 best features by F test    k-nearest neighbours  accuracy            0.9389            0.9378           0.0011 -0.0042   0.0064   0.6794
+21  scaling and the 5 best features by F test    k-nearest neighbours     brier            0.0499            0.0499           0.0000 -0.0041   0.0041   1.0000
+22  scaling and the 5 best features by F test  Support vector machine  accuracy            0.9466            0.9455           0.0011 -0.0056   0.0078   0.7416
+23  scaling and the 5 best features by F test  Support vector machine     brier            0.0394            0.0394          -0.0001 -0.0008   0.0006   0.8036
+
+C. Distance between each step fitted on one training fold and the same step fitted on all development rows
+training_folds                                                       50
+largest_shift_of_a_feature_mean_in_sd                            0.0670
+median_over_folds_of_the_largest_change_of_a_feature_sd          0.0849
+largest_relative_change_of_a_feature_sd                          0.2803
+feature_with_that_change                                   concavity_se
+smallest_cosine_of_component_1                                   0.9987
+smallest_cosine_of_component_2                                   0.9941
+smallest_cosine_of_component_3                                   0.9797
+folds_where_the_filter_keeps_the_same_5_features                     42
+fewest_features_shared_in_a_fold                                      4
+
+C. Control experiment with nothing to learn (20 independent data sets, each with 2000 noise features and shuffled labels, 20 features kept by the F test, logistic regression, 5-fold)
+                                            accuracy  balanced_accuracy  roc_auc  sd_of_auc_across_draws
+procedure                                                                                               
+filter fitted on all rows before splitting    0.7177             0.6842   0.7756                  0.0147
+filter fitted inside each training fold       0.5464             0.4984   0.4991                  0.0428
+
+C. Control experiment, difference between the two procedures (the data sets are independent, so a plain t interval applies)
+mean_difference_in_auc     0.2765
+ci_low                     0.2587
+ci_high                    0.2943
+auc_inside_folds_ci_low    0.4791
+auc_inside_folds_ci_high   0.5191

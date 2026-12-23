@@ -1,0 +1,2 @@
+inputs,hidden_units,weights_and_biases,epochs_run,epoch_with_lowest_validation_loss,rows_used_for_fitting,rows_held_back_for_validation,lab_network_weights_and_biases
+30,16,513,37,22,364,91,51

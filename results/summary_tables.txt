@@ -1,0 +1,768 @@
+==============================================================================
+ENVIRONMENT
+==============================================================================
+
+python      3.13.18
+platform    Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39
+pandas      3.0.5
+numpy       2.5.3
+scipy       1.18.1
+sklearn     1.9.1
+matplotlib  3.11.2
+seaborn     0.13.2
+pyarrow     26.0.1
+joblib      1.6.0
+tensorflow  2.22.0
+keras       3.16.0
+tensorboard 2.22.0
+nbformat    5.11.1
+nbclient    0.11.0
+
+
+==============================================================================
+STAGE 1. LOAD AND CHECK
+==============================================================================
+
+Raw file
+                                                                        0
+file                                                             WDBC.csv
+bytes                                                              125144
+rows                                                                  569
+columns                                                                32
+sha256   2ed178e7580ecfe6be9b37ebafbaee930faf4a2acd0e7cac043163c0eba9e9b3
+
+Columns renamed (a space in the name, or the misspelling 'fractual')
+                    raw_name                tidy_name
+7        concave points_mean      concave_points_mean
+9    fractual dimension_mean   fractal_dimension_mean
+17         concave points_se        concave_points_se
+19     fractual dimension_se     fractal_dimension_se
+27      concave points_worst     concave_points_worst
+29  fractual dimension_worst  fractal_dimension_worst
+
+Checks on the table
+                                                    check  passed                               detail
+0                                                    rows    True             569 rows, 569 documented
+1                                         feature columns    True                   30 feature columns
+2                                       no missing values    True                      0 missing cells
+3                                              unique IDs    True                       0 repeated IDs
+4                            no repeated measurement rows    True                      0 repeated rows
+5                                     diagnosis is M or B    True                    values ['B', 'M']
+6                                    all features numeric    True                     30 float columns
+7                                      no negative values    True                     0 negative cells
+8                               worst is never below mean    True           0 cells where worst < mean
+9   rows with worst equal to mean in all ten measurements    True                        2 rows (kept)
+10                               rows with zero concavity    True  13 rows, 0 of them malignant (kept)
+
+Radius, perimeter and area measure nearly the same thing
+                        ratio  minimum  median  maximum
+0   perimeter / (2 pi radius)   0.9830  1.0300   1.1330
+1  area / (pi radius squared)   0.9170  0.9810   1.0640
+
+Class counts. The test set is 20% of the rows, stratified by diagnosis, seed 42
+diagnosis          B        M    total  share_malignant
+split                                                  
+development 285.0000 170.0000 455.0000           0.3736
+test         72.0000  42.0000 114.0000           0.3684
+all rows    357.0000 212.0000 569.0000           0.3726
+
+Range of each feature, all rows
+                             min   median        max     mean      std  skewness
+radius_mean               6.9810  13.3700    28.1100  14.1273   3.5240    0.9424
+texture_mean              9.7100  18.8400    39.2800  19.2896   4.3010    0.6504
+perimeter_mean           43.7900  86.2400   188.5000  91.9690  24.2990    0.9907
+area_mean               143.5000 551.1000 2,501.0000 654.8891 351.9141    1.6457
+smoothness_mean           0.0526   0.0959     0.1634   0.0964   0.0141    0.4563
+compactness_mean          0.0194   0.0926     0.3454   0.1043   0.0528    1.1901
+concavity_mean            0.0000   0.0615     0.4268   0.0888   0.0797    1.4012
+concave_points_mean       0.0000   0.0335     0.2012   0.0489   0.0388    1.1712
+symmetry_mean             0.1060   0.1792     0.3040   0.1812   0.0274    0.7256
+fractal_dimension_mean    0.0500   0.0615     0.0974   0.0628   0.0071    1.3045
+radius_se                 0.1115   0.3242     2.8730   0.4052   0.2773    3.0886
+texture_se                0.3602   1.1080     4.8850   1.2169   0.5516    1.6464
+perimeter_se              0.7570   2.2870    21.9800   2.8661   2.0219    3.4436
+area_se                   6.8020  24.5300   542.2000  40.3371  45.4910    5.4472
+smoothness_se             0.0017   0.0064     0.0311   0.0070   0.0030    2.3145
+compactness_se            0.0023   0.0204     0.1354   0.0255   0.0179    1.9022
+concavity_se              0.0000   0.0259     0.3960   0.0319   0.0302    5.1105
+concave_points_se         0.0000   0.0109     0.0528   0.0118   0.0062    1.4447
+symmetry_se               0.0079   0.0187     0.0790   0.0205   0.0083    2.1951
+fractal_dimension_se      0.0009   0.0032     0.0298   0.0038   0.0026    3.9240
+radius_worst              7.9300  14.9700    36.0400  16.2692   4.8332    1.1031
+texture_worst            12.0200  25.4100    49.5400  25.6772   6.1463    0.4983
+perimeter_worst          50.4100  97.6600   251.2000 107.2612  33.6025    1.1282
+area_worst              185.2000 686.5000 4,254.0000 880.5831 569.3570    1.8594
+smoothness_worst          0.0712   0.1313     0.2226   0.1324   0.0228    0.4154
+compactness_worst         0.0273   0.2119     1.0580   0.2543   0.1573    1.4736
+concavity_worst           0.0000   0.2267     1.2520   0.2722   0.2086    1.1502
+concave_points_worst      0.0000   0.0999     0.2910   0.1146   0.0657    0.4926
+symmetry_worst            0.1565   0.2822     0.6638   0.2901   0.0619    1.4339
+fractal_dimension_worst   0.0550   0.0800     0.2075   0.0839   0.0181    1.6626
+
+
+==============================================================================
+STAGE 2. EXPLORATORY ANALYSIS (DEVELOPMENT ROWS ONLY)
+==============================================================================
+
+Rows used
+455 development rows, 285 benign and 170 malignant (37.4% malignant). A classifier that always answers benign is right 62.6% of the time.
+
+Scale of the features
+                                                0
+largest_standard_deviation               582.3462
+feature_with_largest                   area_worst
+smallest_standard_deviation                0.0026
+feature_with_smallest        fractal_dimension_se
+ratio                                221,256.4214
+
+Each feature alone, ordered by area under the ROC curve
+                    feature        measurement statistic  mean_benign  mean_malignant  standardised_difference  auc_alone  p_mann_whitney  p_holm
+0           perimeter_worst          perimeter     worst      87.2190        142.4654                   2.5953     0.9736          0.0000  0.0000
+1              radius_worst             radius     worst      13.4114         21.2806                   2.5508     0.9690          0.0000  0.0000
+2                area_worst               area     worst     561.8123      1,441.7206                   2.2145     0.9682          0.0000  0.0000
+3       concave_points_mean     concave_points      mean       0.0253          0.0888                   2.5354     0.9636          0.0000  0.0000
+4      concave_points_worst     concave_points     worst       0.0749          0.1835                   2.6250     0.9627          0.0000  0.0000
+5            perimeter_mean          perimeter      mean      78.1045        115.8732                   2.2694     0.9457          0.0000  0.0000
+6                 area_mean               area      mean     463.8568        987.6994                   2.0439     0.9373          0.0000  0.0000
+7               radius_mean             radius      mean      12.1555         17.5368                   2.1912     0.9368          0.0000  0.0000
+8            concavity_mean          concavity      mean       0.0461          0.1614                   1.9323     0.9327          0.0000  0.0000
+9                   area_se               area        se      21.3519         74.6864                   1.3022     0.9209          0.0000  0.0000
+10          concavity_worst          concavity     worst       0.1699          0.4516                   1.7322     0.9155          0.0000  0.0000
+11             perimeter_se          perimeter        se       2.0160          4.4129                   1.3469     0.8714          0.0000  0.0000
+12         compactness_mean        compactness      mean       0.0786          0.1461                   1.5733     0.8696          0.0000  0.0000
+13                radius_se             radius        se       0.2861          0.6208                   1.3890     0.8659          0.0000  0.0000
+14        compactness_worst        compactness     worst       0.1838          0.3758                   1.4957     0.8615          0.0000  0.0000
+15            texture_worst            texture     worst      23.7161         29.5743                   1.0883     0.7879          0.0000  0.0000
+16        concave_points_se     concave_points        se       0.0097          0.0150                   0.9065     0.7871          0.0000  0.0000
+17             concavity_se          concavity        se       0.0264          0.0414                   0.4818     0.7770          0.0000  0.0000
+18             texture_mean            texture      mean      18.0486         21.7129                   0.9370     0.7709          0.0000  0.0000
+19         smoothness_worst         smoothness     worst       0.1243          0.1452                   0.9870     0.7590          0.0000  0.0000
+20          smoothness_mean         smoothness      mean       0.0917          0.1032                   0.8698     0.7423          0.0000  0.0000
+21           symmetry_worst           symmetry     worst       0.2706          0.3261                   0.9718     0.7421          0.0000  0.0000
+22           compactness_se        compactness        se       0.0214          0.0318                   0.6132     0.7189          0.0000  0.0000
+23            symmetry_mean           symmetry      mean       0.1742          0.1937                   0.7489     0.7020          0.0000  0.0000
+24  fractal_dimension_worst  fractal_dimension     worst       0.0796          0.0918                   0.7115     0.6920          0.0000  0.0000
+25     fractal_dimension_se  fractal_dimension        se       0.0036          0.0040                   0.1454     0.6214          0.0000  0.0001
+26               texture_se            texture        se       1.2207          1.2131                  -0.0137     0.5144          0.6082  1.0000
+27   fractal_dimension_mean  fractal_dimension      mean       0.0627          0.0628                   0.0114     0.4928          0.7982  1.0000
+28            smoothness_se         smoothness        se       0.0070          0.0067                  -0.1170     0.4639          0.1978  0.5934
+29              symmetry_se           symmetry        se       0.0204          0.0205                   0.0133     0.4425          0.0402  0.1606
+
+Area under the ROC curve of single features, by type of summary
+            mean    min    max
+statistic                     
+mean      0.8290 0.4930 0.9640
+se        0.6980 0.4430 0.9210
+worst     0.8630 0.6920 0.9740
+
+Outliers by the box-plot rule (1.5 interquartile ranges beyond the quartiles)
+                                                   0
+rows_with_at_least_one_value_beyond_a_fence 135.0000
+share_of_rows                                 0.2967
+malignant_share_among_those_rows              0.6593
+malignant_share_among_other_rows              0.2531
+values_above_upper_fence                    493.0000
+of_which_from_malignant_cases               383.0000
+values_below_lower_fence                      1.0000
+
+Skewness
+                                     0
+features_with_skewness_above_1 23.0000
+after_log_transform            15.0000
+median_skewness                 1.4644
+median_after_log                0.9464
+
+Correlation structure
+                                                                           0
+pairs_with_absolute_correlation_above_0.9                                 21
+pairs_in_total                                                           435
+largest_correlation                                                   0.9978
+pair                                          radius_mean and perimeter_mean
+most_negative_correlation                                            -0.2948
+clusters_at_average_absolute_correlation_0.9                              21
+features_in_the_largest_cluster                                            6
+condition_number_of_correlation_matrix                          108,069.1600
+
+Ten strongest correlations
+         feature_a        feature_b  correlation
+0      radius_mean   perimeter_mean       0.9978
+1     radius_worst  perimeter_worst       0.9937
+2      radius_mean        area_mean       0.9867
+3   perimeter_mean        area_mean       0.9860
+4     radius_worst       area_worst       0.9831
+5  perimeter_worst       area_worst       0.9767
+6        radius_se     perimeter_se       0.9747
+7   perimeter_mean  perimeter_worst       0.9700
+8   perimeter_mean     radius_worst       0.9693
+9      radius_mean     radius_worst       0.9693
+
+Groups of features that move together (average absolute correlation of 0.9 or more)
+texture_mean, texture_worst
+concave_points_mean, concavity_mean
+area_mean, area_worst, perimeter_mean, perimeter_worst, radius_mean, radius_worst
+area_se, perimeter_se, radius_se
+
+Principal components of the standardised features
+component             1      2      3      4      5      6      7      8      9      10
+share_of_variance 0.4459 0.1855 0.0958 0.0659 0.0562 0.0399 0.0221 0.0161 0.0128 0.0117
+cumulative_share  0.4459 0.6314 0.7272 0.7932 0.8494 0.8893 0.9114 0.9276 0.9404 0.9521
+
+Components needed for a given share of variance
+components_for_80_percent     5
+components_for_90_percent     7
+components_for_95_percent    10
+components_for_99_percent    17
+
+Largest loadings on the first two components
+                    pc1                      pc2
+0   concave_points_mean   fractal_dimension_mean
+1        concavity_mean  fractal_dimension_worst
+2  concave_points_worst     fractal_dimension_se
+3      compactness_mean              radius_mean
+4       perimeter_worst                area_mean
+5          radius_worst           compactness_se
+
+Separation of the classes by each of the first five components alone
+   component  auc_alone
+0          1     0.9660
+1          2     0.6290
+2          3     0.6480
+3          4     0.5970
+4          5     0.5490
+
+
+==============================================================================
+STAGE 3. VALIDATION DESIGN
+==============================================================================
+
+A. Accuracy over 200 stratified 70/30 splits of the development rows (318 to fit, 137 held out), next to repeated 5-fold cross-validation
+                        mean_accuracy  sd_accuracy  lowest  highest  low_2_5_percent  high_97_5_percent  share_of_splits_ranked_first  mean_sensitivity  sd_sensitivity  sd_of_one_5_fold_cv  mean_of_10x5_fold_cv  binomial_sd_for_one_split
+model                                                                                                                                                                                                                                        
+Logistic regression            0.9720       0.0127  0.9343   1.0000           0.9416             0.9927                        0.2500            0.9464          0.0305               0.0036                0.9721                     0.0141
+Gaussian naive Bayes           0.9388       0.0204  0.8686   0.9854           0.8905             0.9710                        0.0062            0.9039          0.0390               0.0038                0.9352                     0.0205
+k-nearest neighbours           0.9654       0.0150  0.9197   1.0000           0.9270             0.9927                        0.1617            0.9242          0.0351               0.0044                0.9699                     0.0156
+Support vector machine         0.9673       0.0138  0.9270   0.9927           0.9414             0.9856                        0.1421            0.9545          0.0286               0.0028                0.9686                     0.0152
+Decision tree                  0.9200       0.0227  0.8248   0.9708           0.8613             0.9562                        0.0000            0.8839          0.0538               0.0088                0.9204                     0.0232
+Random forest                  0.9532       0.0163  0.9124   0.9854           0.9197             0.9781                        0.0300            0.9233          0.0381               0.0028                0.9549                     0.0180
+Multi-layer perceptron         0.9743       0.0135  0.9270   1.0000           0.9416             0.9927                        0.4100            0.9569          0.0276               0.0035                0.9760                     0.0135
+
+A. Size of the split effect against the size of the differences between classifiers
+gap_between_best_and_worst_mean_accuracy         0.0543
+gap_between_the_two_best                         0.0023
+typical_width_of_95_percent_range_of_one_split   0.0584
+typical_sd_of_one_split                          0.0150
+typical_sd_of_one_5_fold_cv                      0.0036
+typical_sd_of_the_mean_of_ten_5_fold_cvs         0.0011
+
+B. Share of malignant cases in each test fold
+fold                                             1      2      3      4      5
+splitter                                                                      
+KFold(5), file order, as in the Lab 5 sheet 0.5710 0.4400 0.3410 0.2970 0.2200
+StratifiedKFold(5), shuffled                0.3740 0.3740 0.3740 0.3740 0.3740
+
+C. Leak audit. Each preprocessing step fitted on all development rows before cross-validation, against the same step fitted inside each training fold (difference is before minus inside)
+                                         step              classifier    metric  before_the_split  inside_the_folds  mean_difference  ci_low  ci_high  p_value
+0                                     scaling     Logistic regression  accuracy            0.9725            0.9721           0.0004 -0.0018   0.0027   0.6990
+1                                     scaling     Logistic regression     brier            0.0209            0.0212          -0.0003 -0.0011   0.0005   0.4734
+2                                     scaling    Gaussian naive Bayes  accuracy            0.9352            0.9352           0.0000  0.0000   0.0000   1.0000
+3                                     scaling    Gaussian naive Bayes     brier            0.0606            0.0606          -0.0000 -0.0000   0.0000   0.8098
+4                                     scaling    k-nearest neighbours  accuracy            0.9695            0.9699          -0.0004 -0.0051   0.0042   0.8489
+5                                     scaling    k-nearest neighbours     brier            0.0300            0.0298           0.0002 -0.0021   0.0026   0.8512
+6                                     scaling  Support vector machine  accuracy            0.9690            0.9686           0.0004 -0.0028   0.0037   0.7866
+7                                     scaling  Support vector machine     brier            0.0238            0.0241          -0.0002 -0.0007   0.0003   0.3250
+8          scaling and 3 principal components     Logistic regression  accuracy            0.9510            0.9503           0.0007 -0.0072   0.0085   0.8663
+9          scaling and 3 principal components     Logistic regression     brier            0.0363            0.0366          -0.0003 -0.0018   0.0012   0.6731
+10         scaling and 3 principal components    Gaussian naive Bayes  accuracy            0.9198            0.9193           0.0004 -0.0076   0.0085   0.9127
+11         scaling and 3 principal components    Gaussian naive Bayes     brier            0.0625            0.0629          -0.0004 -0.0029   0.0021   0.7558
+12         scaling and 3 principal components    k-nearest neighbours  accuracy            0.9319            0.9314           0.0004 -0.0107   0.0115   0.9369
+13         scaling and 3 principal components    k-nearest neighbours     brier            0.0489            0.0504          -0.0015 -0.0066   0.0036   0.5513
+14         scaling and 3 principal components  Support vector machine  accuracy            0.9303            0.9292           0.0011 -0.0067   0.0089   0.7776
+15         scaling and 3 principal components  Support vector machine     brier            0.0526            0.0534          -0.0008 -0.0039   0.0023   0.6039
+16  scaling and the 5 best features by F test     Logistic regression  accuracy            0.9413            0.9409           0.0004 -0.0035   0.0044   0.8256
+17  scaling and the 5 best features by F test     Logistic regression     brier            0.0405            0.0404           0.0001 -0.0003   0.0004   0.7541
+18  scaling and the 5 best features by F test    Gaussian naive Bayes  accuracy            0.9378            0.9371           0.0007 -0.0047   0.0061   0.8069
+19  scaling and the 5 best features by F test    Gaussian naive Bayes     brier            0.0501            0.0493           0.0008 -0.0014   0.0030   0.4604
+20  scaling and the 5 best features by F test    k-nearest neighbours  accuracy            0.9389            0.9378           0.0011 -0.0042   0.0064   0.6794
+21  scaling and the 5 best features by F test    k-nearest neighbours     brier            0.0499            0.0499           0.0000 -0.0041   0.0041   1.0000
+22  scaling and the 5 best features by F test  Support vector machine  accuracy            0.9466            0.9455           0.0011 -0.0056   0.0078   0.7416
+23  scaling and the 5 best features by F test  Support vector machine     brier            0.0394            0.0394          -0.0001 -0.0008   0.0006   0.8036
+
+C. Distance between each step fitted on one training fold and the same step fitted on all development rows
+training_folds                                                       50
+largest_shift_of_a_feature_mean_in_sd                            0.0670
+median_over_folds_of_the_largest_change_of_a_feature_sd          0.0849
+largest_relative_change_of_a_feature_sd                          0.2803
+feature_with_that_change                                   concavity_se
+smallest_cosine_of_component_1                                   0.9987
+smallest_cosine_of_component_2                                   0.9941
+smallest_cosine_of_component_3                                   0.9797
+folds_where_the_filter_keeps_the_same_5_features                     42
+fewest_features_shared_in_a_fold                                      4
+
+C. Control experiment with nothing to learn (20 independent data sets, each with 2000 noise features and shuffled labels, 20 features kept by the F test, logistic regression, 5-fold)
+                                            accuracy  balanced_accuracy  roc_auc  sd_of_auc_across_draws
+procedure                                                                                               
+filter fitted on all rows before splitting    0.7177             0.6842   0.7756                  0.0147
+filter fitted inside each training fold       0.5464             0.4984   0.4991                  0.0428
+
+C. Control experiment, difference between the two procedures (the data sets are independent, so a plain t interval applies)
+mean_difference_in_auc     0.2765
+ci_low                     0.2587
+ci_high                    0.2943
+auc_inside_folds_ci_low    0.4791
+auc_inside_folds_ci_high   0.5191
+
+
+==============================================================================
+STAGE 4. COMPARISON OF THE LAB CLASSIFIERS
+==============================================================================
+
+A. Cross-validated scores on standardised features, 10 repeats of 5-fold (455 development rows, 170 malignant)
+                                                accuracy  balanced_accuracy  sensitivity  specificity  precision     f1  roc_auc  brier  log_loss  accuracy_sd_across_repeats  missed_malignant_per_repeat  false_alarms_per_repeat  folds
+model                                                                                                                                                                                                                                     
+Always benign                                     0.6264             0.5000       0.0000       1.0000        NaN 0.0000   0.5000 0.2340    0.6609                      0.0000                     170.0000                   0.0000     50
+Logistic regression on the single best feature    0.9011             0.8891       0.8418       0.9365     0.8917 0.8638   0.9584 0.0733    0.2470                      0.0071                      26.9000                  18.1000     50
+Logistic regression                               0.9721             0.9675       0.9494       0.9856     0.9760 0.9619   0.9938 0.0212    0.0831                      0.0036                       8.6000                   4.1000     50
+Gaussian naive Bayes                              0.9352             0.9289       0.9041       0.9537     0.9226 0.9124   0.9845 0.0606    0.7195                      0.0038                      16.3000                  13.2000     50
+k-nearest neighbours                              0.9699             0.9623       0.9324       0.9923     0.9866 0.9583   0.9786 0.0298    0.5278                      0.0044                      11.5000                   2.2000     50
+Support vector machine                            0.9686             0.9660       0.9559       0.9761     0.9606 0.9578   0.9940 0.0241    0.0908                      0.0028                       7.5000                   6.8000     50
+Decision tree                                     0.9204             0.9139       0.8882       0.9396     0.9029 0.8930   0.9268 0.0691    0.3974                      0.0088                      19.0000                  17.2000     50
+Random forest                                     0.9549             0.9497       0.9288       0.9705     0.9507 0.9390   0.9882 0.0361    0.1341                      0.0028                      12.1000                   8.4000     50
+Multi-layer perceptron                            0.9760             0.9727       0.9594       0.9860     0.9766 0.9676   0.9949 0.0192    0.0771                      0.0035                       6.9000                   4.0000     50
+
+B. Paired difference from 'Logistic regression' (corrected resampled t-test, Holm adjustment within each score). Brier is better when lower, sensitivity and accuracy when higher
+                     model       metric  mean_difference  ci_low  ci_high  p_value  p_holm  share_of_folds_better
+0     Gaussian naive Bayes        brier           0.0394  0.0144   0.0643   0.0026  0.0132                 0.0400
+1     k-nearest neighbours        brier           0.0085 -0.0019   0.0190   0.1071  0.3213                 0.1200
+2   Support vector machine        brier           0.0029 -0.0048   0.0106   0.4593  0.9187                 0.3600
+3            Decision tree        brier           0.0479  0.0293   0.0664   0.0000  0.0000                 0.0000
+4            Random forest        brier           0.0149  0.0043   0.0255   0.0068  0.0273                 0.0600
+5   Multi-layer perceptron        brier          -0.0020 -0.0075   0.0035   0.4690  0.9187                 0.6800
+6     Gaussian naive Bayes  sensitivity          -0.0453 -0.0910   0.0004   0.0519  0.2596                 0.0800
+7     k-nearest neighbours  sensitivity          -0.0171 -0.0563   0.0222   0.3871  0.9840                 0.2000
+8   Support vector machine  sensitivity           0.0065 -0.0215   0.0344   0.6438  0.9840                 0.3400
+9            Decision tree  sensitivity          -0.0612 -0.1176  -0.0047   0.0343  0.2060                 0.0600
+10           Random forest  sensitivity          -0.0206 -0.0558   0.0146   0.2460  0.9840                 0.1400
+11  Multi-layer perceptron  sensitivity           0.0100 -0.0092   0.0292   0.3013  0.9840                 0.3800
+12    Gaussian naive Bayes     accuracy          -0.0369 -0.0665  -0.0073   0.0155  0.0774                 0.0600
+13    k-nearest neighbours     accuracy          -0.0022 -0.0202   0.0158   0.8067  1.0000                 0.3400
+14  Support vector machine     accuracy          -0.0035 -0.0200   0.0129   0.6697  1.0000                 0.2800
+15           Decision tree     accuracy          -0.0516 -0.0761  -0.0272   0.0001  0.0006                 0.0000
+16           Random forest     accuracy          -0.0171 -0.0393   0.0050   0.1260  0.5042                 0.1400
+17  Multi-layer perceptron     accuracy           0.0040 -0.0091   0.0170   0.5457  1.0000                 0.4800
+
+C. Each classifier on the original units and on standardised features (the scaler is fitted inside each training fold)
+                        accuracy_raw  accuracy_standardised  gain_in_accuracy  ci_low  ci_high  p_value  brier_raw  brier_standardised  change_in_brier  brier_ci_low  brier_ci_high  sensitivity_raw  sensitivity_standardised
+classifier                                                                                                                                                                                                                     
+Logistic regression           0.9453                 0.9721            0.0268  0.0052   0.0485   0.0162     0.0418              0.0212          -0.0206       -0.0360        -0.0051           0.9053                    0.9494
+Gaussian naive Bayes          0.9396                 0.9352           -0.0044 -0.0189   0.0101   0.5446     0.0555              0.0606           0.0051       -0.0062         0.0164           0.8947                    0.9041
+k-nearest neighbours          0.9255                 0.9699            0.0444  0.0153   0.0735   0.0036     0.0596              0.0298          -0.0298       -0.0511        -0.0086           0.8794                    0.9324
+Support vector machine        0.6644                 0.9686            0.3042  0.2500   0.3584   0.0000     0.1959              0.0241          -0.1718       -0.1855        -0.1582           0.5971                    0.9559
+Decision tree                 0.9204                 0.9204            0.0000  0.0000   0.0000   1.0000     0.0691              0.0691           0.0000        0.0000         0.0000           0.8882                    0.8882
+Random forest                 0.9549                 0.9549            0.0000  0.0000   0.0000   1.0000     0.0361              0.0361           0.0000       -0.0000         0.0001           0.9288                    0.9288
+Multi-layer perceptron        0.9396                 0.9760            0.0365  0.0125   0.0605   0.0037     0.0478              0.0192          -0.0285       -0.0431        -0.0140           0.8912                    0.9594
+
+C. Logistic regression on the original units
+                                                             0
+folds_in_which_the_default_100_iterations_were_used_up 50.0000
+folds                                                  50.0000
+accuracy_at_the_cap                                     0.9453
+accuracy_run_to_convergence                             0.9499
+accuracy_standardised                                   0.9721
+brier_at_the_cap                                        0.0418
+brier_run_to_convergence                                0.0350
+brier_standardised                                      0.0212
+
+C. Squared distances between cases and the RBF kernel with gamma = 1/30, the value that gamma='auto' takes
+features                                                   original units  standardised
+pairs_of_cases                                               103,285.0000  103,285.0000
+median_squared_distance                                      212,152.4268       39.9767
+median_share_of_that_distance_from_the_three_area_columns          0.9939        0.0372
+median_kernel_value                                                0.0000        0.2638
+share_of_pairs_with_kernel_below_0.000001                          0.9945        0.0073
+
+D. Accuracy by number of principal components kept (30 means all features, rotated in the case of components)
+dimensions                 1      2      3      5      7      10     15     30
+classifier                                                                    
+Logistic regression    0.9108 0.9466 0.9503 0.9664 0.9662 0.9758 0.9712 0.9721
+Gaussian naive Bayes   0.9108 0.9158 0.9193 0.9284 0.9211 0.9158 0.8987 0.8527
+k-nearest neighbours   0.8895 0.9262 0.9314 0.9637 0.9668 0.9679 0.9690 0.9699
+Support vector machine 0.9095 0.9327 0.9292 0.9501 0.9580 0.9609 0.9637 0.9686
+
+D. Accuracy by number of features with the largest F statistic kept (30 means all features, rotated in the case of components)
+dimensions                 1      2      3      5      7      10     15     30
+classifier                                                                    
+Logistic regression    0.9011 0.9191 0.9382 0.9409 0.9468 0.9473 0.9413 0.9721
+Gaussian naive Bayes   0.9000 0.9189 0.9367 0.9371 0.9369 0.9398 0.9288 0.9352
+k-nearest neighbours   0.8877 0.9064 0.9295 0.9378 0.9387 0.9332 0.9288 0.9699
+Support vector machine 0.9004 0.9193 0.9411 0.9455 0.9433 0.9422 0.9378 0.9686
+
+D. Three principal components, the choice of the Lab 6 sheet, against all 30 features
+                classifier  accuracy  difference_from_all_30  ci_low  ci_high  p_value
+2      Logistic regression    0.9503                 -0.0218 -0.0412  -0.0023   0.0292
+19    Gaussian naive Bayes    0.9193                 -0.0158 -0.0330   0.0014   0.0708
+36    k-nearest neighbours    0.9314                 -0.0385 -0.0592  -0.0177   0.0005
+53  Support vector machine    0.9292                 -0.0393 -0.0597  -0.0190   0.0003
+
+D. Components for 95% of the variance (ten in every fold) against all 30 features
+                classifier  accuracy  difference_from_all_30  ci_low  ci_high  p_value
+16     Logistic regression    0.9758                  0.0037 -0.0063   0.0137   0.4564
+33    Gaussian naive Bayes    0.9158                 -0.0193 -0.0442   0.0055   0.1237
+50    k-nearest neighbours    0.9679                 -0.0020 -0.0123   0.0083   0.7009
+67  Support vector machine    0.9609                 -0.0077 -0.0204   0.0051   0.2312
+
+D. The 10 features with the largest F statistic against all 30 features
+                classifier  accuracy  difference_from_all_30  ci_low  ci_high  p_value
+13     Logistic regression    0.9473                 -0.0248 -0.0520   0.0023   0.0717
+30    Gaussian naive Bayes    0.9398                  0.0046 -0.0163   0.0255   0.6588
+47    k-nearest neighbours    0.9332                 -0.0367 -0.0585  -0.0149   0.0014
+64  Support vector machine    0.9422                 -0.0264 -0.0486  -0.0041   0.0211
+
+D. The 10 features that the filter keeps when it is fitted on all development rows
+                feature  f_statistic     measurement statistic
+0  concave_points_worst     733.7000  concave_points     worst
+1       perimeter_worst     717.2000       perimeter     worst
+2          radius_worst     692.9000          radius     worst
+3   concave_points_mean     684.5000  concave_points      mean
+4        perimeter_mean     548.4000       perimeter      mean
+5            area_worst     522.2000            area     worst
+6           radius_mean     511.3000          radius      mean
+7             area_mean     444.9000            area      mean
+8        concavity_mean     397.6000       concavity      mean
+9       concavity_worst     319.5000       concavity     worst
+
+D. Measurements among those 10 features
+measurement
+concave_points    2
+perimeter         2
+radius            2
+area              2
+concavity         2
+
+E. Logistic regression on one kind of summary at a time
+                              accuracy  sensitivity  specificity  roc_auc  brier  brier_mean_difference  brier_ci_low  brier_ci_high  brier_p_holm
+model                                                                                                                                             
+mean only (10 features)         0.9374       0.8894       0.9660   0.9852 0.0444                 0.0232        0.0134         0.0330        0.0001
+se only (10 features)           0.8604       0.7447       0.9295   0.9314 0.0994                 0.0782        0.0590         0.0974        0.0000
+worst only (10 features)        0.9736       0.9512       0.9870   0.9907 0.0215                 0.0003       -0.0055         0.0061        1.0000
+mean and worst (20 features)    0.9716       0.9494       0.9849   0.9914 0.0223                 0.0011       -0.0047         0.0068        1.0000
+all 30 features                 0.9721       0.9494       0.9856   0.9938 0.0212                    NaN           NaN            NaN           NaN
+
+
+==============================================================================
+STAGE 5. TUNING WITH NESTED CROSS-VALIDATION
+==============================================================================
+
+Grid searched for each classifier
+                        settings_in_grid  seconds
+classifier                                       
+Logistic regression                    9   5.6000
+Gaussian naive Bayes                  12  62.3000
+k-nearest neighbours                  16   6.1000
+Support vector machine                20  23.4000
+Decision tree                         28  10.4000
+Random forest                          4  79.6000
+Multi-layer perceptron                 6  56.7000
+
+A. Tuned classifiers, scored on 20 outer folds (4 repeats of 5-fold). Settings chosen by 5-fold search inside each training fold
+                        accuracy  balanced_accuracy  sensitivity  specificity  precision     f1  roc_auc  brier  log_loss  accuracy_sd_across_repeats  missed_malignant_per_repeat  false_alarms_per_repeat  folds
+model                                                                                                                                                                                                             
+Logistic regression       0.9714             0.9674       0.9515       0.9833     0.9720 0.9612   0.9944 0.0214    0.0909                      0.0031                       8.2500                   4.7500     20
+Gaussian naive Bayes      0.9374             0.9260       0.8809       0.9711     0.9482 0.9122   0.9861 0.0426    0.1485                      0.0028                      20.2500                   8.2500     20
+k-nearest neighbours      0.9654             0.9555       0.9162       0.9947     0.9906 0.9514   0.9816 0.0320    0.4321                      0.0028                      14.2500                   1.5000     20
+Support vector machine    0.9714             0.9662       0.9456       0.9868     0.9776 0.9610   0.9944 0.0230    0.0863                      0.0047                       9.2500                   3.7500     20
+Decision tree             0.9302             0.9247       0.9029       0.9465     0.9129 0.9064   0.9407 0.0635    0.8045                      0.0085                      16.5000                  15.2500     20
+Random forest             0.9538             0.9483       0.9265       0.9702     0.9512 0.9377   0.9874 0.0357    0.1653                      0.0047                      12.5000                   8.5000     20
+Multi-layer perceptron    0.9747             0.9709       0.9559       0.9860     0.9763 0.9657   0.9958 0.0194    0.0786                      0.0022                       7.5000                   4.0000     20
+
+B. Tuned against the lab settings on the same outer folds (change is tuned minus lab settings)
+                        brier_lab_settings  brier_tuned  brier_change  ci_low  ci_high  p_value  accuracy_lab_settings  accuracy_tuned  accuracy_change  accuracy_ci_low  accuracy_ci_high  sensitivity_lab_settings  sensitivity_tuned  p_holm
+classifier                                                                                                                                                                                                                                     
+Logistic regression                 0.0208       0.0214        0.0006 -0.0011   0.0022   0.4751                 0.9720          0.9714          -0.0005          -0.0055            0.0044                    0.9515             0.9515  1.0000
+Gaussian naive Bayes                0.0620       0.0426       -0.0194 -0.0465   0.0077   0.1498                 0.9324          0.9374           0.0049          -0.0197            0.0296                    0.9015             0.8809  1.0000
+k-nearest neighbours                0.0297       0.0320        0.0023 -0.0036   0.0081   0.4280                 0.9703          0.9654          -0.0049          -0.0205            0.0106                    0.9382             0.9162  1.0000
+Support vector machine              0.0247       0.0230       -0.0017 -0.0081   0.0046   0.5771                 0.9681          0.9714           0.0033          -0.0131            0.0197                    0.9544             0.9456  1.0000
+Decision tree                       0.0680       0.0635       -0.0045 -0.0198   0.0108   0.5456                 0.9220          0.9302           0.0082          -0.0141            0.0306                    0.8882             0.9029  1.0000
+Random forest                       0.0367       0.0357       -0.0010 -0.0035   0.0014   0.3993                 0.9533          0.9538           0.0005          -0.0090            0.0101                    0.9265             0.9265  1.0000
+Multi-layer perceptron              0.0181       0.0194        0.0013 -0.0045   0.0072   0.6412                 0.9786          0.9747          -0.0038          -0.0169            0.0093                    0.9632             0.9559  1.0000
+
+C. Brier score that selected the settings (inner folds) against the score on folds the search never saw (outer folds)
+                        brier_of_the_chosen_settings_in_the_inner_folds  brier_in_the_outer_folds     gap  gap_as_share_of_outer
+model                                                                                                                           
+Logistic regression                                              0.0214                    0.0214  0.0000                 0.0002
+Gaussian naive Bayes                                             0.0405                    0.0426  0.0021                 0.0485
+k-nearest neighbours                                             0.0305                    0.0320  0.0015                 0.0462
+Support vector machine                                           0.0209                    0.0230  0.0021                 0.0903
+Decision tree                                                    0.0571                    0.0635  0.0064                 0.1008
+Random forest                                                    0.0352                    0.0357  0.0005                 0.0134
+Multi-layer perceptron                                           0.0196                    0.0194 -0.0001                -0.0069
+
+D. Settings chosen most often
+                                                                                         most_frequent_settings  chosen_in_folds  of  different_settings_chosen
+classifier                                                                                                                                                     
+Logistic regression                                                                                         C=1               16  20                          3
+Gaussian naive Bayes    var_smoothing=0.01, pca=PCA(n_components=10, random_state=42), shape=PowerTransformer()                9  20                          4
+k-nearest neighbours                                                            n_neighbors=7, weights=distance                6  20                          5
+Support vector machine                                                             C=10, gamma=0.01, kernel=rbf               11  20                          6
+Decision tree                                                                  max_depth=2, min_samples_leaf=10                3  20                         11
+Random forest                                                            max_features=sqrt, max_leaf_nodes=None               14  20                          3
+Multi-layer perceptron                                                     alpha=1.0, hidden_layer_sizes=(100,)                7  20                          5
+
+E. Tuned classifiers against tuned 'Logistic regression' (corrected resampled t-test, Holm adjustment within each score)
+                     model       metric  mean_difference  ci_low  ci_high  p_value  p_holm  share_of_folds_better
+0     Gaussian naive Bayes        brier           0.0212  0.0053   0.0372   0.0119  0.0593                 0.0000
+1     k-nearest neighbours        brier           0.0106 -0.0012   0.0225   0.0762  0.2287                 0.0500
+2   Support vector machine        brier           0.0016 -0.0068   0.0100   0.6940  0.9254                 0.4500
+3            Decision tree        brier           0.0421  0.0195   0.0648   0.0010  0.0057                 0.0000
+4            Random forest        brier           0.0143  0.0025   0.0262   0.0202  0.0809                 0.0500
+5   Multi-layer perceptron        brier          -0.0020 -0.0074   0.0035   0.4627  0.9254                 0.6500
+6     Gaussian naive Bayes  sensitivity          -0.0706 -0.1393  -0.0019   0.0445  0.2225                 0.1000
+7     k-nearest neighbours  sensitivity          -0.0353 -0.0741   0.0035   0.0724  0.2896                 0.0000
+8   Support vector machine  sensitivity          -0.0059 -0.0340   0.0222   0.6663  1.0000                 0.2000
+9            Decision tree  sensitivity          -0.0485 -0.0927  -0.0044   0.0328  0.1971                 0.0000
+10           Random forest  sensitivity          -0.0250 -0.0545   0.0045   0.0922  0.2896                 0.0000
+11  Multi-layer perceptron  sensitivity           0.0044 -0.0230   0.0318   0.7398  1.0000                 0.3000
+12    Gaussian naive Bayes     accuracy          -0.0341 -0.0662  -0.0019   0.0390  0.1950                 0.1000
+13    k-nearest neighbours     accuracy          -0.0060 -0.0254   0.0133   0.5217  1.0000                 0.3000
+14  Support vector machine     accuracy           0.0000 -0.0173   0.0173   1.0000  1.0000                 0.4000
+15           Decision tree     accuracy          -0.0412 -0.0683  -0.0141   0.0049  0.0292                 0.0000
+16           Random forest     accuracy          -0.0176 -0.0445   0.0093   0.1877  0.7507                 0.1000
+17  Multi-layer perceptron     accuracy           0.0033 -0.0109   0.0175   0.6330  1.0000                 0.4000
+
+
+==============================================================================
+STAGE 6. KERAS NETWORKS
+==============================================================================
+
+A and B. Keras networks on 20 outer folds (4 repeats of 5-fold), next to tuned logistic regression
+                                                             accuracy  balanced_accuracy  sensitivity  specificity  precision     f1  roc_auc  brier  log_loss  accuracy_sd_across_repeats  missed_malignant_per_repeat  false_alarms_per_repeat  folds
+model                                                                                                                                                                                                                                                  
+Logistic regression (tuned, stage 5)                           0.9714             0.9674       0.9515       0.9833     0.9720 0.9612   0.9944 0.0214    0.0909                      0.0031                       8.2500                   4.7500     20
+Lab 6 network, 10 epochs (3 components, 10 units, SGD)         0.9396             0.9286       0.8853       0.9719     0.9515 0.9157   0.9829 0.0660    0.2536                      0.0046                      19.5000                   8.0000     20
+Lab 6 network, 50 epochs                                       0.9462             0.9374       0.9029       0.9719     0.9524 0.9254   0.9881 0.0385    0.1391                      0.0042                      16.5000                   8.0000     20
+Lab 6 network on 3 components, Adam with early stopping        0.9500             0.9435       0.9176       0.9693     0.9478 0.9316   0.9877 0.0376    0.1322                      0.0028                      14.0000                   8.7500     20
+Network on all 30 features (16 units, Adam, early stopping)    0.9681             0.9633       0.9441       0.9825     0.9700 0.9564   0.9933 0.0237    0.1058                      0.0052                       9.5000                   5.0000     20
+
+Paired difference from 'Logistic regression (tuned, stage 5)' (corrected resampled t-test, Holm adjustment within each score)
+                                                          model       metric  mean_difference  ci_low  ci_high  p_value  p_holm  share_of_folds_better
+0        Lab 6 network, 10 epochs (3 components, 10 units, SGD)        brier           0.0446  0.0344   0.0548   0.0000  0.0000                 0.0000
+1                                      Lab 6 network, 50 epochs        brier           0.0171  0.0054   0.0289   0.0065  0.0194                 0.0000
+2       Lab 6 network on 3 components, Adam with early stopping        brier           0.0162  0.0010   0.0315   0.0384  0.0769                 0.1000
+3   Network on all 30 features (16 units, Adam, early stopping)        brier           0.0024 -0.0081   0.0129   0.6427  0.6427                 0.4500
+4        Lab 6 network, 10 epochs (3 components, 10 units, SGD)     accuracy          -0.0319 -0.0632  -0.0005   0.0468  0.1872                 0.1000
+5                                      Lab 6 network, 50 epochs     accuracy          -0.0253 -0.0539   0.0034   0.0804  0.2411                 0.0500
+6       Lab 6 network on 3 components, Adam with early stopping     accuracy          -0.0214 -0.0487   0.0058   0.1163  0.2411                 0.1000
+7   Network on all 30 features (16 units, Adam, early stopping)     accuracy          -0.0033 -0.0246   0.0180   0.7493  0.7493                 0.3500
+8        Lab 6 network, 10 epochs (3 components, 10 units, SGD)  sensitivity          -0.0662 -0.1298  -0.0025   0.0424  0.1697                 0.0000
+9                                      Lab 6 network, 50 epochs  sensitivity          -0.0485 -0.1153   0.0183   0.1448  0.4343                 0.1000
+10      Lab 6 network on 3 components, Adam with early stopping  sensitivity          -0.0338 -0.0950   0.0274   0.2615  0.5231                 0.2000
+11  Network on all 30 features (16 units, Adam, early stopping)  sensitivity          -0.0074 -0.0434   0.0287   0.6745  0.6745                 0.2500
+
+B. The network on all 30 features, fitted once on all development rows
+                                     0
+inputs                              30
+hidden_units                        16
+weights_and_biases                 513
+epochs_run                          37
+epoch_with_lowest_validation_loss   22
+rows_used_for_fitting              364
+rows_held_back_for_validation       91
+lab_network_weights_and_biases      51
+
+C. Network size, all 30 features, Adam with early stopping (5 folds of the first repeat only, so read as exploratory)
+                                     accuracy  sensitivity  specificity  roc_auc  brier  brier_sd_across_folds
+model                                                                                                         
+4 units                                0.9626       0.9353       0.9789   0.9890 0.0249                 0.0130
+16 units                               0.9758       0.9471       0.9930   0.9925 0.0210                 0.0129
+64 units                               0.9692       0.9471       0.9825   0.9924 0.0248                 0.0158
+32 and 16 units                        0.9736       0.9529       0.9860   0.9912 0.0234                 0.0137
+64 units with an L2 penalty of 0.01    0.9714       0.9529       0.9825   0.9951 0.0183                 0.0088
+
+D. Three ways to choose the epoch at which a network is scored (10 outer folds, 60 epochs, 16 units on 30 features)
+                                                        mean_test_fold_accuracy
+best epoch chosen on the test fold                                       0.9835
+epoch chosen on a validation part of the training rows                   0.9714
+last epoch                                                               0.9736
+
+D. Inflation of the score when the epoch is chosen on the test fold
+mean_inflation_of_accuracy          0.0121
+largest_inflation_in_one_fold       0.0440
+folds_with_an_inflated_score        7.0000
+folds                              10.0000
+cases_per_test_fold                91.0000
+mean_inflation_in_cases_per_fold    1.1000
+
+
+==============================================================================
+STAGE 7. FINAL MODEL AND LOCKED TEST SET
+==============================================================================
+
+A. Brier score of each candidate minus that of tuned logistic regression in nested cross-validation (negative would be better)
+                                                         model  mean_difference  ci_low  ci_high  p_value  beats_logistic_regression  worse_than_logistic_regression
+0                                         Gaussian naive Bayes           0.0212  0.0053   0.0372   0.0119                      False                            True
+1                                         k-nearest neighbours           0.0106 -0.0012   0.0225   0.0762                      False                           False
+2                                       Support vector machine           0.0016 -0.0068   0.0100   0.6940                      False                           False
+3                                                Decision tree           0.0421  0.0195   0.0648   0.0010                      False                            True
+4                                                Random forest           0.0143  0.0025   0.0262   0.0202                      False                            True
+5                                       Multi-layer perceptron          -0.0020 -0.0074   0.0035   0.4627                      False                           False
+6  Network on all 30 features (16 units, Adam, early stopping)           0.0024 -0.0081   0.0129   0.6427                      False                           False
+
+A. Model chosen by the rule
+Logistic regression. Candidates that beat logistic regression by the rule: 0. Candidates that are worse by the same standard: 3.
+
+B. Cross-validated Brier score of logistic regression by C, all development rows (5-fold)
+C      0.0100    0.0300    0.1000    0.3000    1.0000    3.0000    10.0000   30.0000   100.0000
+brier    0.0485    0.0348    0.0261    0.0215    0.0191    0.0204    0.0233    0.0273    0.0309
+
+B. C chosen 1. Decision threshold from 1820 out-of-fold predictions (4 repeats of 455 development rows, 170 malignant)
+                            rule  threshold  sensitivity  specificity  precision  malignant_missed_per_repeat  benign_flagged_per_repeat
+0                  threshold 0.5     0.5000       0.9515       0.9833     0.9715                       8.2500                     4.7500
+1  threshold for 98% sensitivity     0.1478       0.9809       0.9325     0.8965                       3.2500                    19.2500
+
+C. Calibration of the out-of-fold probabilities
+             band  predictions  mean_predicted_probability  observed_share_malignant
+0  (-0.001, 0.05]          962                      0.0057                    0.0052
+1    (0.05, 0.25]          152                      0.1129                    0.0987
+2    (0.25, 0.75]           79                      0.4885                    0.4684
+3    (0.75, 0.95]           60                      0.8947                    0.9667
+4     (0.95, 1.0]          567                      0.9970                    0.9965
+
+D. Locked test set, 114 cases of which 42 malignant. Counts of benign cleared (tn), benign flagged (fp), malignant missed (fn) and malignant found (tp)
+                        tn  fp  fn  tp
+rule                                  
+chosen threshold 0.148  68   4   1  41
+threshold 0.5           71   1   3  39
+
+D. Scores on the test set with 95% intervals (Wilson for shares, bootstrap for AUC and Brier)
+         score  value_chosen_threshold  ci_low_chosen_threshold  ci_high_chosen_threshold  value_at_0.5  ci_low_at_0.5  ci_high_at_0.5
+0  sensitivity                  0.9762                   0.8768                    0.9958        0.9286         0.8099          0.9754
+1  specificity                  0.9444                   0.8657                    0.9782        0.9861         0.9254          0.9975
+2     accuracy                  0.9561                   0.9014                    0.9811        0.9649         0.9132          0.9863
+3    precision                  0.9111                   0.7927                    0.9649        0.9750         0.8712          0.9956
+4      roc_auc                  0.9960                   0.9858                    1.0000        0.9960         0.9858          1.0000
+5        brier                  0.0213                   0.0067                    0.0422        0.0213         0.0067          0.0422
+
+D. Prediction of nested cross-validation for logistic regression against the result on the test set (threshold 0.5 in both)
+             nested_cv_mean  lowest_fold  highest_fold  test_set_at_0.5
+accuracy             0.9714       0.9341        0.9890           0.9649
+sensitivity          0.9515       0.8529        1.0000           0.9286
+specificity          0.9833       0.9649        1.0000           0.9861
+roc_auc              0.9944       0.9830        1.0000           0.9960
+brier                0.0214       0.0095        0.0371           0.0213
+
+D. All candidates on the test set at threshold 0.5, each tuned on the development rows. Shown for the record. The choice was made before
+                                   accuracy  sensitivity  specificity  roc_auc  brier  fn  fp  errors
+model                                                                                                
+Logistic regression (final model)    0.9649       0.9286       0.9861   0.9960 0.0213   3   1       4
+Gaussian naive Bayes                 0.9649       0.9286       0.9861   0.9974 0.0275   3   1       4
+k-nearest neighbours                 0.9386       0.8571       0.9861   0.9818 0.0398   6   1       7
+Support vector machine               0.9825       0.9524       1.0000   0.9964 0.0203   2   0       2
+Decision tree                        0.9123       0.8095       0.9722   0.8770 0.0803   8   2      10
+Random forest                        0.9737       0.9286       1.0000   0.9931 0.0332   3   0       3
+Multi-layer perceptron               0.9825       0.9524       1.0000   0.9964 0.0183   2   0       2
+Keras network on all 30 features     0.9825       0.9524       1.0000   0.9964 0.0151   2   0       2
+
+E. Loss on held-out folds when the three columns of one measurement are shuffled together
+                   fall_in_accuracy  rise_in_brier  fall_in_auc  features
+group                                                                    
+radius                       0.0494         0.0382       0.0191         3
+concave_points               0.0411         0.0303       0.0147         3
+area                         0.0370         0.0290       0.0143         3
+texture                      0.0382         0.0285       0.0131         3
+concavity                    0.0334         0.0239       0.0092         3
+perimeter                    0.0279         0.0219       0.0091         3
+compactness                  0.0092         0.0083       0.0037         3
+symmetry                     0.0086         0.0073       0.0010         3
+smoothness                   0.0088         0.0062       0.0006         3
+fractal_dimension            0.0035         0.0033       0.0015         3
+
+E. Loss when the ten columns of one kind of summary are shuffled together
+       fall_in_accuracy  rise_in_brier  fall_in_auc  features
+group                                                        
+worst            0.2580         0.2193       0.1967        10
+mean             0.0743         0.0570       0.0321        10
+se               0.0444         0.0356       0.0205        10
+
+E. Loss when correlated measurements are shuffled as one family
+                                       fall_in_accuracy  rise_in_brier  fall_in_auc  features
+group                                                                                        
+radius, perimeter and area together              0.2292         0.1953       0.1844         9
+concavity and concave points together            0.1341         0.1059       0.0720         6
+
+E. Weights of the final model on the standardised features, with their stability over bootstrap resamples of the development rows
+                    feature  weight  sd_over_resamples  share_of_resamples_with_the_same_sign
+0             texture_worst  1.4341             0.3432                                 1.0000
+1                 radius_se  1.2333             0.3191                                 1.0000
+2            symmetry_worst  1.0613             0.2376                                 1.0000
+3       concave_points_mean  0.9528             0.1923                                 1.0000
+4           concavity_worst  0.9114             0.1705                                 1.0000
+5                   area_se  0.9090             0.1508                                 1.0000
+6            compactness_se -0.9069             0.2972                                 1.0000
+7                area_worst  0.9005             0.1116                                 1.0000
+8              radius_worst  0.8970             0.1324                                 1.0000
+9            concavity_mean  0.7823             0.1898                                 1.0000
+10             perimeter_se  0.7483             0.2612                                 0.9900
+11          perimeter_worst  0.7231             0.1420                                 1.0000
+12     concave_points_worst  0.7040             0.2335                                 1.0000
+13     fractal_dimension_se -0.5939             0.2441                                 1.0000
+14             texture_mean  0.4822             0.2535                                 0.9850
+15        concave_points_se  0.4821             0.3433                                 0.8950
+16                area_mean  0.4400             0.1544                                 1.0000
+17         compactness_mean -0.4395             0.2919                                 0.9050
+18         smoothness_worst  0.4202             0.2995                                 0.9650
+19               texture_se -0.4076             0.3513                                 0.8150
+20              radius_mean  0.3612             0.1931                                 0.9800
+21           perimeter_mean  0.3532             0.1824                                 0.9900
+22          smoothness_mean  0.3506             0.2171                                 0.9350
+23              symmetry_se -0.3307             0.2554                                 0.8950
+24            smoothness_se  0.2480             0.3306                                 0.6450
+25        compactness_worst -0.1735             0.1985                                 0.7250
+26            symmetry_mean -0.1640             0.2793                                 0.6550
+27             concavity_se -0.0923             0.2187                                 0.5350
+28   fractal_dimension_mean -0.0809             0.2516                                 0.7000
+29  fractal_dimension_worst  0.0549             0.2521                                 0.6400
+
+E. Stability of the signs
+weights                                                   30
+negative_weights                                           9
+weights_with_the_same_sign_in_95_percent_of_resamples     19
+resamples                                                200
+
+F. Errors of logistic regression on the development rows over the repeats of nested cross-validation (threshold 0.5)
+development_cases                                                   455
+never_misclassified                                                 436
+misclassified_in_some_repeats                                        11
+misclassified_in_every_repeat                                         8
+of_which_malignant_missed                                             6
+of_which_benign_flagged                                               2
+also_misclassified_in_every_repeat_by_all_six_other_tuned_models      3
+misclassified_in_every_repeat_by_at_least_one_other_model             7
+
+F. Mean standardised value of four features in the persistent errors and in the other cases
+                      malignant, missed in every repeat  malignant, other  benign, flagged in every repeat  benign, other
+radius_worst                                    -0.1500            1.0500                          -0.0200        -0.6000
+concave_points_worst                            -0.0700            1.0600                          -0.1300        -0.6100
+texture_worst                                    0.3400            0.6100                           1.6700        -0.3700
+smoothness_worst                                -0.1600            0.5900                          -1.0300        -0.3300
+
+F. Test cases that are misclassified under either threshold
+   malignant  probability_malignant       kind_at_0.5 kind_at_chosen_threshold
+0          1                 0.0614  malignant missed         malignant missed
+1          1                 0.3145  malignant missed                  correct
+2          1                 0.4916  malignant missed                  correct
+3          0                 0.2218           correct           benign flagged
+4          0                 0.5092    benign flagged           benign flagged
+5          0                 0.2351           correct           benign flagged
+6          0                 0.2005           correct           benign flagged
+
+G. Held-out scores of the final model when it is trained on part of the rows
+   training_rows  brier  accuracy
+0             36 0.1083    0.8462
+1             72 0.0325    0.9555
+2            127 0.0296    0.9615
+3            182 0.0257    0.9659
+4            273 0.0231    0.9731
+5            364 0.0208    0.9720
+
+H. Files written
+results/models/final_model.joblib, final_model.json and model_card.md

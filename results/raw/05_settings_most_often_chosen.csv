@@ -1,0 +1,8 @@
+classifier,most_frequent_settings,chosen_in_folds,of,different_settings_chosen
+Logistic regression,C=1,16,20,3
+Gaussian naive Bayes,"var_smoothing=0.01, pca=PCA(n_components=10, random_state=42), shape=PowerTransformer()",9,20,4
+k-nearest neighbours,"n_neighbors=7, weights=distance",6,20,5
+Support vector machine,"C=10, gamma=0.01, kernel=rbf",11,20,6
+Decision tree,"max_depth=2, min_samples_leaf=10",3,20,11
+Random forest,"max_features=sqrt, max_leaf_nodes=None",14,20,3
+Multi-layer perceptron,"alpha=1.0, hidden_layer_sizes=(100,)",7,20,5

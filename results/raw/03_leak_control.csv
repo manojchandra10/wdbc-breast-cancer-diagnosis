@@ -1,0 +1,3 @@
+procedure,accuracy,balanced_accuracy,roc_auc,sd_of_auc_across_draws
+filter fitted on all rows before splitting,0.7176923076923076,0.6842156862745099,0.7756191950464396,0.014729932964607777
+filter fitted inside each training fold,0.5463736263736264,0.4983875128998968,0.49910216718266254,0.04276248957716631

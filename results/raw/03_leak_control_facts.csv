@@ -1,0 +1,6 @@
+,value
+mean_difference_in_auc,0.2765170278637771
+ci_low,0.25874743451322413
+ci_high,0.29428662121433
+auc_inside_folds_ci_low,0.47908870600616704
+auc_inside_folds_ci_high,0.519115628359158

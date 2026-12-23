@@ -1,0 +1,11 @@
+feature,f_statistic,measurement,statistic
+concave_points_worst,733.7249325739583,concave_points,worst
+perimeter_worst,717.2464871041389,perimeter,worst
+radius_worst,692.8613952605803,radius,worst
+concave_points_mean,684.5268452011388,concave_points,mean
+perimeter_mean,548.4132358502738,perimeter,mean
+area_worst,522.1889466673202,area,worst
+radius_mean,511.2748478447954,radius,mean
+area_mean,444.8575181970814,area,mean
+concavity_mean,397.5920817650012,concavity,mean
+concavity_worst,319.50777620097267,concavity,worst

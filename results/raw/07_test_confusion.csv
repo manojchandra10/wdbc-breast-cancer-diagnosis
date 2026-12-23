@@ -1,0 +1,3 @@
+rule,tn,fp,fn,tp
+chosen threshold 0.148,68,4,1,41
+threshold 0.5,71,1,3,39

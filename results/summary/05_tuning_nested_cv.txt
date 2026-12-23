@@ -1,0 +1,79 @@
+==============================================================================
+STAGE 5. TUNING WITH NESTED CROSS-VALIDATION
+==============================================================================
+
+Grid searched for each classifier
+                        settings_in_grid  seconds
+classifier                                       
+Logistic regression                    9   5.6000
+Gaussian naive Bayes                  12  62.3000
+k-nearest neighbours                  16   6.1000
+Support vector machine                20  23.4000
+Decision tree                         28  10.4000
+Random forest                          4  79.6000
+Multi-layer perceptron                 6  56.7000
+
+A. Tuned classifiers, scored on 20 outer folds (4 repeats of 5-fold). Settings chosen by 5-fold search inside each training fold
+                        accuracy  balanced_accuracy  sensitivity  specificity  precision     f1  roc_auc  brier  log_loss  accuracy_sd_across_repeats  missed_malignant_per_repeat  false_alarms_per_repeat  folds
+model                                                                                                                                                                                                             
+Logistic regression       0.9714             0.9674       0.9515       0.9833     0.9720 0.9612   0.9944 0.0214    0.0909                      0.0031                       8.2500                   4.7500     20
+Gaussian naive Bayes      0.9374             0.9260       0.8809       0.9711     0.9482 0.9122   0.9861 0.0426    0.1485                      0.0028                      20.2500                   8.2500     20
+k-nearest neighbours      0.9654             0.9555       0.9162       0.9947     0.9906 0.9514   0.9816 0.0320    0.4321                      0.0028                      14.2500                   1.5000     20
+Support vector machine    0.9714             0.9662       0.9456       0.9868     0.9776 0.9610   0.9944 0.0230    0.0863                      0.0047                       9.2500                   3.7500     20
+Decision tree             0.9302             0.9247       0.9029       0.9465     0.9129 0.9064   0.9407 0.0635    0.8045                      0.0085                      16.5000                  15.2500     20
+Random forest             0.9538             0.9483       0.9265       0.9702     0.9512 0.9377   0.9874 0.0357    0.1653                      0.0047                      12.5000                   8.5000     20
+Multi-layer perceptron    0.9747             0.9709       0.9559       0.9860     0.9763 0.9657   0.9958 0.0194    0.0786                      0.0022                       7.5000                   4.0000     20
+
+B. Tuned against the lab settings on the same outer folds (change is tuned minus lab settings)
+                        brier_lab_settings  brier_tuned  brier_change  ci_low  ci_high  p_value  accuracy_lab_settings  accuracy_tuned  accuracy_change  accuracy_ci_low  accuracy_ci_high  sensitivity_lab_settings  sensitivity_tuned  p_holm
+classifier                                                                                                                                                                                                                                     
+Logistic regression                 0.0208       0.0214        0.0006 -0.0011   0.0022   0.4751                 0.9720          0.9714          -0.0005          -0.0055            0.0044                    0.9515             0.9515  1.0000
+Gaussian naive Bayes                0.0620       0.0426       -0.0194 -0.0465   0.0077   0.1498                 0.9324          0.9374           0.0049          -0.0197            0.0296                    0.9015             0.8809  1.0000
+k-nearest neighbours                0.0297       0.0320        0.0023 -0.0036   0.0081   0.4280                 0.9703          0.9654          -0.0049          -0.0205            0.0106                    0.9382             0.9162  1.0000
+Support vector machine              0.0247       0.0230       -0.0017 -0.0081   0.0046   0.5771                 0.9681          0.9714           0.0033          -0.0131            0.0197                    0.9544             0.9456  1.0000
+Decision tree                       0.0680       0.0635       -0.0045 -0.0198   0.0108   0.5456                 0.9220          0.9302           0.0082          -0.0141            0.0306                    0.8882             0.9029  1.0000
+Random forest                       0.0367       0.0357       -0.0010 -0.0035   0.0014   0.3993                 0.9533          0.9538           0.0005          -0.0090            0.0101                    0.9265             0.9265  1.0000
+Multi-layer perceptron              0.0181       0.0194        0.0013 -0.0045   0.0072   0.6412                 0.9786          0.9747          -0.0038          -0.0169            0.0093                    0.9632             0.9559  1.0000
+
+C. Brier score that selected the settings (inner folds) against the score on folds the search never saw (outer folds)
+                        brier_of_the_chosen_settings_in_the_inner_folds  brier_in_the_outer_folds     gap  gap_as_share_of_outer
+model                                                                                                                           
+Logistic regression                                              0.0214                    0.0214  0.0000                 0.0002
+Gaussian naive Bayes                                             0.0405                    0.0426  0.0021                 0.0485
+k-nearest neighbours                                             0.0305                    0.0320  0.0015                 0.0462
+Support vector machine                                           0.0209                    0.0230  0.0021                 0.0903
+Decision tree                                                    0.0571                    0.0635  0.0064                 0.1008
+Random forest                                                    0.0352                    0.0357  0.0005                 0.0134
+Multi-layer perceptron                                           0.0196                    0.0194 -0.0001                -0.0069
+
+D. Settings chosen most often
+                                                                                         most_frequent_settings  chosen_in_folds  of  different_settings_chosen
+classifier                                                                                                                                                     
+Logistic regression                                                                                         C=1               16  20                          3
+Gaussian naive Bayes    var_smoothing=0.01, pca=PCA(n_components=10, random_state=42), shape=PowerTransformer()                9  20                          4
+k-nearest neighbours                                                            n_neighbors=7, weights=distance                6  20                          5
+Support vector machine                                                             C=10, gamma=0.01, kernel=rbf               11  20                          6
+Decision tree                                                                  max_depth=2, min_samples_leaf=10                3  20                         11
+Random forest                                                            max_features=sqrt, max_leaf_nodes=None               14  20                          3
+Multi-layer perceptron                                                     alpha=1.0, hidden_layer_sizes=(100,)                7  20                          5
+
+E. Tuned classifiers against tuned 'Logistic regression' (corrected resampled t-test, Holm adjustment within each score)
+                     model       metric  mean_difference  ci_low  ci_high  p_value  p_holm  share_of_folds_better
+0     Gaussian naive Bayes        brier           0.0212  0.0053   0.0372   0.0119  0.0593                 0.0000
+1     k-nearest neighbours        brier           0.0106 -0.0012   0.0225   0.0762  0.2287                 0.0500
+2   Support vector machine        brier           0.0016 -0.0068   0.0100   0.6940  0.9254                 0.4500
+3            Decision tree        brier           0.0421  0.0195   0.0648   0.0010  0.0057                 0.0000
+4            Random forest        brier           0.0143  0.0025   0.0262   0.0202  0.0809                 0.0500
+5   Multi-layer perceptron        brier          -0.0020 -0.0074   0.0035   0.4627  0.9254                 0.6500
+6     Gaussian naive Bayes  sensitivity          -0.0706 -0.1393  -0.0019   0.0445  0.2225                 0.1000
+7     k-nearest neighbours  sensitivity          -0.0353 -0.0741   0.0035   0.0724  0.2896                 0.0000
+8   Support vector machine  sensitivity          -0.0059 -0.0340   0.0222   0.6663  1.0000                 0.2000
+9            Decision tree  sensitivity          -0.0485 -0.0927  -0.0044   0.0328  0.1971                 0.0000
+10           Random forest  sensitivity          -0.0250 -0.0545   0.0045   0.0922  0.2896                 0.0000
+11  Multi-layer perceptron  sensitivity           0.0044 -0.0230   0.0318   0.7398  1.0000                 0.3000
+12    Gaussian naive Bayes     accuracy          -0.0341 -0.0662  -0.0019   0.0390  0.1950                 0.1000
+13    k-nearest neighbours     accuracy          -0.0060 -0.0254   0.0133   0.5217  1.0000                 0.3000
+14  Support vector machine     accuracy           0.0000 -0.0173   0.0173   1.0000  1.0000                 0.4000
+15           Decision tree     accuracy          -0.0412 -0.0683  -0.0141   0.0049  0.0292                 0.0000
+16           Random forest     accuracy          -0.0176 -0.0445   0.0093   0.1877  0.7507                 0.1000
+17  Multi-layer perceptron     accuracy           0.0033 -0.0109   0.0175   0.6330  1.0000                 0.4000

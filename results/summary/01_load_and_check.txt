@@ -1,0 +1,79 @@
+==============================================================================
+STAGE 1. LOAD AND CHECK
+==============================================================================
+
+Raw file
+                                                                        0
+file                                                             WDBC.csv
+bytes                                                              125144
+rows                                                                  569
+columns                                                                32
+sha256   2ed178e7580ecfe6be9b37ebafbaee930faf4a2acd0e7cac043163c0eba9e9b3
+
+Columns renamed (a space in the name, or the misspelling 'fractual')
+                    raw_name                tidy_name
+7        concave points_mean      concave_points_mean
+9    fractual dimension_mean   fractal_dimension_mean
+17         concave points_se        concave_points_se
+19     fractual dimension_se     fractal_dimension_se
+27      concave points_worst     concave_points_worst
+29  fractual dimension_worst  fractal_dimension_worst
+
+Checks on the table
+                                                    check  passed                               detail
+0                                                    rows    True             569 rows, 569 documented
+1                                         feature columns    True                   30 feature columns
+2                                       no missing values    True                      0 missing cells
+3                                              unique IDs    True                       0 repeated IDs
+4                            no repeated measurement rows    True                      0 repeated rows
+5                                     diagnosis is M or B    True                    values ['B', 'M']
+6                                    all features numeric    True                     30 float columns
+7                                      no negative values    True                     0 negative cells
+8                               worst is never below mean    True           0 cells where worst < mean
+9   rows with worst equal to mean in all ten measurements    True                        2 rows (kept)
+10                               rows with zero concavity    True  13 rows, 0 of them malignant (kept)
+
+Radius, perimeter and area measure nearly the same thing
+                        ratio  minimum  median  maximum
+0   perimeter / (2 pi radius)   0.9830  1.0300   1.1330
+1  area / (pi radius squared)   0.9170  0.9810   1.0640
+
+Class counts. The test set is 20% of the rows, stratified by diagnosis, seed 42
+diagnosis          B        M    total  share_malignant
+split                                                  
+development 285.0000 170.0000 455.0000           0.3736
+test         72.0000  42.0000 114.0000           0.3684
+all rows    357.0000 212.0000 569.0000           0.3726
+
+Range of each feature, all rows
+                             min   median        max     mean      std  skewness
+radius_mean               6.9810  13.3700    28.1100  14.1273   3.5240    0.9424
+texture_mean              9.7100  18.8400    39.2800  19.2896   4.3010    0.6504
+perimeter_mean           43.7900  86.2400   188.5000  91.9690  24.2990    0.9907
+area_mean               143.5000 551.1000 2,501.0000 654.8891 351.9141    1.6457
+smoothness_mean           0.0526   0.0959     0.1634   0.0964   0.0141    0.4563
+compactness_mean          0.0194   0.0926     0.3454   0.1043   0.0528    1.1901
+concavity_mean            0.0000   0.0615     0.4268   0.0888   0.0797    1.4012
+concave_points_mean       0.0000   0.0335     0.2012   0.0489   0.0388    1.1712
+symmetry_mean             0.1060   0.1792     0.3040   0.1812   0.0274    0.7256
+fractal_dimension_mean    0.0500   0.0615     0.0974   0.0628   0.0071    1.3045
+radius_se                 0.1115   0.3242     2.8730   0.4052   0.2773    3.0886
+texture_se                0.3602   1.1080     4.8850   1.2169   0.5516    1.6464
+perimeter_se              0.7570   2.2870    21.9800   2.8661   2.0219    3.4436
+area_se                   6.8020  24.5300   542.2000  40.3371  45.4910    5.4472
+smoothness_se             0.0017   0.0064     0.0311   0.0070   0.0030    2.3145
+compactness_se            0.0023   0.0204     0.1354   0.0255   0.0179    1.9022
+concavity_se              0.0000   0.0259     0.3960   0.0319   0.0302    5.1105
+concave_points_se         0.0000   0.0109     0.0528   0.0118   0.0062    1.4447
+symmetry_se               0.0079   0.0187     0.0790   0.0205   0.0083    2.1951
+fractal_dimension_se      0.0009   0.0032     0.0298   0.0038   0.0026    3.9240
+radius_worst              7.9300  14.9700    36.0400  16.2692   4.8332    1.1031
+texture_worst            12.0200  25.4100    49.5400  25.6772   6.1463    0.4983
+perimeter_worst          50.4100  97.6600   251.2000 107.2612  33.6025    1.1282
+area_worst              185.2000 686.5000 4,254.0000 880.5831 569.3570    1.8594
+smoothness_worst          0.0712   0.1313     0.2226   0.1324   0.0228    0.4154
+compactness_worst         0.0273   0.2119     1.0580   0.2543   0.1573    1.4736
+concavity_worst           0.0000   0.2267     1.2520   0.2722   0.2086    1.1502
+concave_points_worst      0.0000   0.0999     0.2910   0.1146   0.0657    0.4926
+symmetry_worst            0.1565   0.2822     0.6638   0.2901   0.0619    1.4339
+fractal_dimension_worst   0.0550   0.0800     0.2075   0.0839   0.0181    1.6626

@@ -1,0 +1,3 @@
+rule,threshold,sensitivity,specificity,precision,fn,fp,malignant_missed_per_repeat,benign_flagged_per_repeat
+threshold 0.5,0.5,0.9514705882352941,0.9833333333333333,0.9714714714714715,33,19,8.25,4.75
+threshold for 98% sensitivity,0.14784081059498305,0.9808823529411764,0.9324561403508772,0.896505376344086,13,77,3.25,19.25

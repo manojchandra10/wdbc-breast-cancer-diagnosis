@@ -1,0 +1,7 @@
+raw_name,tidy_name
+concave points_mean,concave_points_mean
+fractual dimension_mean,fractal_dimension_mean
+concave points_se,concave_points_se
+fractual dimension_se,fractal_dimension_se
+concave points_worst,concave_points_worst
+fractual dimension_worst,fractal_dimension_worst
